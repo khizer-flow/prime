@@ -12,10 +12,7 @@ import type { WorkoutSummary } from "./TrackingScreen";
 const mono = "font-['Share_Tech_Mono']";
 const condensed = "font-['Barlow_Condensed']";
 
-interface SkillNode {
-  id: number; label: string; sublabel: string;
-  x: number; y: number; unlocked: boolean; active: boolean; parentIds: number[];
-}
+import { SKILL_TREES, type SkillNode } from "../../lib/userService";
 
 export function RewardsScreen({ onHome, workoutSummary }: { onHome: () => void; workoutSummary: WorkoutSummary | null }) {
   const { currentUser, userProfile } = useAuth();
@@ -59,29 +56,21 @@ export function RewardsScreen({ onHome, workoutSummary }: { onHome: () => void; 
       .finally(() => setLoadingLB(false));
   }, [currentUser]);
 
-  // Build skill nodes from user profile or defaults
-  const defaultNodes: SkillNode[] = [
-    { id: 1, label: "IRON CORE", sublabel: "Endurance +5", x: 50, y: 10, unlocked: true, active: true, parentIds: [] },
-    { id: 2, label: "SPRINT MODE", sublabel: "PAC +8", x: 20, y: 32, unlocked: false, active: false, parentIds: [1] },
-    { id: 3, label: "POWER SURGE", sublabel: "STR +10", x: 80, y: 32, unlocked: false, active: false, parentIds: [1] },
-    { id: 4, label: "APEX RUNNER", sublabel: "Unlock: Gold Kit", x: 10, y: 58, unlocked: false, active: false, parentIds: [2] },
-    { id: 5, label: "GHOST PACE", sublabel: "Stealth Mode", x: 35, y: 58, unlocked: false, active: false, parentIds: [2] },
-    { id: 6, label: "WAR MACHINE", sublabel: "STR +15", x: 65, y: 58, unlocked: false, active: false, parentIds: [3] },
-    { id: 7, label: "OVERLOAD", sublabel: "Unlock: Red Card", x: 90, y: 58, unlocked: false, active: false, parentIds: [3] },
-    { id: 8, label: "DISTRICT KING", sublabel: "League Rank: GOLD", x: 50, y: 82, unlocked: false, active: false, parentIds: [5, 6] },
-  ];
+  // Build skill nodes from user profile or defaults based on primary program
+  const activeProgram = userProfile?.primaryProgram || "strength";
+  const blueprintNodes = SKILL_TREES[activeProgram] || SKILL_TREES.strength;
 
-  const skillNodes: SkillNode[] = defaultNodes.map(node => {
+  const skillNodes = blueprintNodes.map(node => {
     const profileNode = userProfile?.skillNodes?.[String(node.id)];
     if (profileNode) {
       return { ...node, unlocked: profileNode.unlocked, active: profileNode.active };
     }
-    return node;
+    return { ...node, unlocked: false, active: false };
   });
 
   const unlockedCount = skillNodes.filter(n => n.unlocked).length;
 
-  const getNodeColor = (node: SkillNode) => node.active ? "#00FF66" : node.unlocked ? "#FFD700" : "#333";
+  const getNodeColor = (node: typeof skillNodes[0]) => node.active ? "#00FF66" : node.unlocked ? "#FFD700" : "#333";
 
   return (
     <div className="flex flex-col min-h-full bg-black overflow-y-auto">
@@ -116,8 +105,8 @@ export function RewardsScreen({ onHome, workoutSummary }: { onHome: () => void; 
         ].map(({ label, value, icon: Icon }, i) => (
           <div key={i} className={`flex flex-col px-4 py-4 ${i % 2 === 0 ? "border-r" : ""} ${i < 2 ? "border-b" : ""} border-[#1a1a1a]`}>
             <div className="flex items-center gap-2 mb-1">
-              <Icon size={10} className="text-[#555]" />
-              <span className={`${mono} text-[9px] text-[#555] tracking-widest`}>{label}</span>
+              <Icon size={10} className="text-[#fff]" />
+              <span className={`${mono} text-[9px] text-[#fff] tracking-widest`}>{label}</span>
             </div>
             <span className={`${condensed} text-xl font-black text-white`}>{value}</span>
           </div>
@@ -130,7 +119,7 @@ export function RewardsScreen({ onHome, workoutSummary }: { onHome: () => void; 
           <button key={tab} onClick={() => setActiveTab(tab)}
             className={`flex-1 py-3 flex items-center justify-center gap-2 transition-colors ${activeTab === tab ? "bg-[#0a0a0a] border-b-2 border-[#00FF66]" : ""}`}>
             {tab === "tree" ? <BarChart2 size={12} /> : <Users size={12} />}
-            <span className={`${mono} text-[10px] tracking-widest ${activeTab === tab ? "text-[#00FF66]" : "text-[#555]"}`}>
+            <span className={`${mono} text-[10px] tracking-widest ${activeTab === tab ? "text-[#00FF66]" : "text-[#fff]"}`}>
               {tab === "tree" ? "SKILL TREE" : "LEADERBOARD"}
             </span>
           </button>
@@ -141,7 +130,7 @@ export function RewardsScreen({ onHome, workoutSummary }: { onHome: () => void; 
       {activeTab === "tree" && (
         <div className="px-4 py-5">
           <div className="flex items-center justify-between mb-4">
-            <span className={`${mono} text-[#555] text-[9px] tracking-widest`}>// RPG PROGRESSION TREE</span>
+            <span className={`${mono} text-[#fff] text-[9px] tracking-widest`}>// RPG PROGRESSION TREE</span>
             <span className={`${mono} text-[9px] text-[#FFD700]`}>{unlockedCount}/8 UNLOCKED</span>
           </div>
           <div className="border border-[#1a1a1a] bg-[#050505] relative overflow-hidden" style={{ height: "340px" }}>
@@ -170,7 +159,7 @@ export function RewardsScreen({ onHome, workoutSummary }: { onHome: () => void; 
                     {isSelected && (
                       <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 bg-[#0a0a0a] border border-[#333] px-2 py-1 z-20 whitespace-nowrap w-24 text-left">
                         <div className={`${mono} text-[8px] font-bold`} style={{ color }}>{node.label}</div>
-                        <div className={`${mono} text-[7px] text-[#555]`}>{node.sublabel}</div>
+                        <div className={`${mono} text-[7px] text-[#fff]`}>{node.sublabel}</div>
                       </div>
                     )}
                   </div>
@@ -178,7 +167,7 @@ export function RewardsScreen({ onHome, workoutSummary }: { onHome: () => void; 
               );
             })}
           </div>
-          <p className={`${mono} text-[9px] text-[#444] mt-2 text-center`}>TAP NODE TO INSPECT // LOCKED NODES REQUIRE BRANCH COMPLETION</p>
+          <p className={`${mono} text-[9px] text-[#e0e0e0] mt-2 text-center`}>TAP NODE TO INSPECT // LOCKED NODES REQUIRE BRANCH COMPLETION</p>
         </div>
       )}
 
@@ -186,18 +175,18 @@ export function RewardsScreen({ onHome, workoutSummary }: { onHome: () => void; 
       {activeTab === "leaderboard" && (
         <div className="px-4 py-5">
           <div className="flex items-center justify-between mb-4">
-            <span className={`${mono} text-[#555] text-[9px] tracking-widest`}>// GLOBAL RANKINGS</span>
+            <span className={`${mono} text-[#fff] text-[9px] tracking-widest`}>// GLOBAL RANKINGS</span>
             <span className={`${mono} text-[9px] text-[#00FF66]`}>PRIME NETWORK</span>
           </div>
           {loadingLB ? (
             <div className="border border-[#1a1a1a] bg-[#0a0a0a] px-4 py-8 flex items-center justify-center">
               <div className="w-5 h-5 border-2 border-[#00FF66] border-t-transparent rounded-full animate-spin mr-3" />
-              <span className={`${mono} text-[10px] text-[#555] tracking-widest`}>LOADING RANKINGS...</span>
+              <span className={`${mono} text-[10px] text-[#fff] tracking-widest`}>LOADING RANKINGS...</span>
             </div>
           ) : leaderboard.length === 0 ? (
             <div className="border border-[#1a1a1a] bg-[#0a0a0a] px-4 py-8 flex flex-col items-center gap-2">
-              <Users size={20} className="text-[#333]" />
-              <span className={`${mono} text-[10px] text-[#444] tracking-widest text-center`}>
+              <Users size={20} className="text-[#ccc]" />
+              <span className={`${mono} text-[10px] text-[#e0e0e0] tracking-widest text-center`}>
                 NO RANKINGS YET<br />COMPLETE MORE WORKOUTS TO CLIMB
               </span>
             </div>
@@ -208,14 +197,14 @@ export function RewardsScreen({ onHome, workoutSummary }: { onHome: () => void; 
                 const deltaColor = entry.delta.startsWith("+") && entry.delta !== "+0" ? "#00FF66" : entry.delta.startsWith("-") ? "#ff3333" : "#555";
                 return (
                   <div key={i} className={`flex items-center gap-3 px-4 py-3 border-b transition-colors ${entry.isMe ? "border-[#00FF66] bg-[#001a0a]" : "border-[#1a1a1a] bg-transparent"}`}>
-                    <span className={`${mono} w-8 font-bold text-sm flex-shrink-0`} style={{ color: isTop3 ? "#FFD700" : entry.isMe ? "#00FF66" : "#555" }}>#{entry.rank}</span>
+                    <span className={`${mono} w-8 font-bold text-sm flex-shrink-0`} style={{ color: isTop3 ? "#FFD700" : entry.isMe ? "#00FF66" : "#fff" }}>#{entry.rank}</span>
                     <span className="text-base flex-shrink-0">{entry.badge}</span>
-                    <span className={`${condensed} text-sm font-bold flex-1 ${entry.isMe ? "text-white" : "text-[#888]"}`}>
+                    <span className={`${condensed} text-sm font-bold flex-1 ${entry.isMe ? "text-white" : "text-[#ccc]"}`}>
                       {entry.name}
                       {entry.isMe && <span className={`${mono} text-[8px] text-[#00FF66] ml-2`}>YOU</span>}
                     </span>
                     <div className="flex items-center gap-2">
-                      <span className={`${mono} text-xs text-[#555]`}>{entry.xp.toLocaleString()} XP</span>
+                      <span className={`${mono} text-xs text-[#fff]`}>{entry.xp.toLocaleString()} XP</span>
                       <div className="flex items-center gap-0.5">
                         {entry.delta !== "+0" && entry.delta !== "" && (
                           <ArrowUp size={8} style={{ color: deltaColor, transform: entry.delta.startsWith("-") ? "rotate(180deg)" : "none" }} />

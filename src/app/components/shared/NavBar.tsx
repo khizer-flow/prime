@@ -1,6 +1,6 @@
 import { Home, Activity, Trophy } from "lucide-react";
 
-type Screen = "splash" | "login" | "register" | "home" | "tracking" | "rewards";
+type Screen = "splash" | "login" | "register" | "home" | "workout-mode" | "tracking" | "rewards";
 
 const mono = "font-['Share_Tech_Mono']";
 
@@ -16,8 +16,8 @@ export function NavBar({ screen, onNav }: { screen: Screen; onNav: (s: Screen) =
         const active = screen === id;
         return (
           <button key={id} onClick={() => onNav(id)} className="flex-1 flex flex-col items-center py-3 gap-1">
-            <Icon size={18} style={{ color: active ? "#00FF66" : "#444" }} strokeWidth={active ? 2.5 : 1.5} />
-            <span className={`${mono} text-[8px] tracking-widest`} style={{ color: active ? "#00FF66" : "#444" }}>{label}</span>
+            <Icon size={18} style={{ color: active ? "#00FF66" : "#ccc" }} strokeWidth={active ? 2.5 : 1.5} />
+            <span className={`${mono} text-[8px] tracking-widest`} style={{ color: active ? "#00FF66" : "#ccc" }}>{label}</span>
             {active && <div className="w-1 h-1 bg-[#00FF66]" />}
           </button>
         );

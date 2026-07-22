@@ -12,7 +12,7 @@ export function StatBar({ label, abbr, value, icon: Icon, color }: {
           <Icon size={10} style={{ color }} />
           <span className={`${mono} text-[10px] tracking-widest`} style={{ color }}>{abbr}</span>
         </div>
-        <span className={`${mono} text-[11px] font-bold text-white`}>{value}</span>
+        <span className={`${mono} text-[11px] font-bold text-white`}>{value}<span className="text-[#666] text-[9px]">/100</span></span>
       </div>
       <div className="h-[5px] w-full bg-[#1a1a1a] border border-[#333]">
         <motion.div

@@ -119,7 +119,7 @@ export function LoginScreen({ onLogin, onRegister }: { onLogin: () => void; onRe
           PRIME
         </motion.h1>
         <div className="h-[2px] w-24 bg-[#00FF66] mt-1 mb-3" />
-        <span className={`${mono} text-[9px] text-[#444] tracking-[0.4em]`}>ATHLETE AUTHENTICATION</span>
+        <span className={`${mono} text-[9px] text-[#e0e0e0] tracking-[0.4em]`}>ATHLETE AUTHENTICATION</span>
       </div>
 
       {/* Mode badge */}
@@ -128,7 +128,7 @@ export function LoginScreen({ onLogin, onRegister }: { onLogin: () => void; onRe
           <div className="w-1.5 h-1.5 bg-[#00FF66] animate-pulse" />
           <span className={`${mono} text-[#00FF66] text-[10px] tracking-widest`}>// MODE: LOGIN</span>
         </div>
-        <span className={`${mono} text-[9px] text-[#00FF66] opacity-60`}>v2.4.1</span>
+        <span className={`${mono} text-[9px] text-[#00FF66] opacity-80`}>v2.4.1</span>
       </div>
 
       {/* Form */}
@@ -152,16 +152,16 @@ export function LoginScreen({ onLogin, onRegister }: { onLogin: () => void; onRe
           error={errors.password}
           suffix={
             <button onClick={() => setShowPass(p => !p)} className="flex-shrink-0 p-1">
-              {showPass ? <EyeOff size={14} className="text-[#555]" /> : <Eye size={14} className="text-[#555]" />}
+              {showPass ? <EyeOff size={14} className="text-[#fff]" /> : <Eye size={14} className="text-[#fff]" />}
             </button>
           }
         />
 
         <div className="flex justify-between items-center">
-          <span className={`${mono} text-[9px] text-[#333] tracking-widest`}>SECURE 256-BIT ENCRYPTION</span>
+          <span className={`${mono} text-[9px] text-[#ccc] tracking-widest`}>SECURE 256-BIT ENCRYPTION</span>
           <button
             onClick={handleForgotPassword}
-            className={`${mono} text-[9px] text-[#555] tracking-widest hover:text-[#00FF66] transition-colors`}
+            className={`${mono} text-[9px] text-[#fff] tracking-widest hover:text-[#00FF66] transition-colors`}
           >
             FORGOT CODE? →
           </button>
@@ -193,7 +193,7 @@ export function LoginScreen({ onLogin, onRegister }: { onLogin: () => void; onRe
         {/* Divider */}
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-[#1a1a1a]" />
-          <span className={`${mono} text-[9px] text-[#333] tracking-widest`}>OR</span>
+          <span className={`${mono} text-[9px] text-[#ccc] tracking-widest`}>OR</span>
           <div className="h-px flex-1 bg-[#1a1a1a]" />
         </div>
 
@@ -204,12 +204,12 @@ export function LoginScreen({ onLogin, onRegister }: { onLogin: () => void; onRe
           className="w-full h-14 border-2 bg-[#0a0a0a] flex items-center justify-center gap-3 relative overflow-hidden transition-colors"
           style={{ borderColor: biometric ? "#00FF66" : "#2a2a2a", boxShadow: biometric ? "0 0 24px rgba(0,255,102,0.25)" : "none" }}
         >
-          <Fingerprint size={20} style={{ color: biometric ? "#00FF66" : "#444" }} />
+          <Fingerprint size={20} style={{ color: biometric ? "#00FF66" : "#e0e0e0" }} />
           <div className="flex flex-col items-start">
-            <span className={`${mono} text-[8px] tracking-widest`} style={{ color: biometric ? "#00FF66" : "#333" }}>
+            <span className={`${mono} text-[8px] tracking-widest`} style={{ color: biometric ? "#00FF66" : "#ccc" }}>
               {biometric ? "// SCANNING..." : "// BIOMETRIC_AUTH"}
             </span>
-            <span className={`${rajdhani} text-sm font-semibold`} style={{ color: biometric ? "#00FF66" : "#555" }}>
+            <span className={`${rajdhani} text-sm font-semibold`} style={{ color: biometric ? "#00FF66" : "#fff" }}>
               {biometric ? "HOLD STILL" : "Fingerprint / Face ID"}
             </span>
           </div>
@@ -230,7 +230,7 @@ export function LoginScreen({ onLogin, onRegister }: { onLogin: () => void; onRe
       <div className="px-6 pt-6 pb-8 flex flex-col gap-3 relative z-10 flex-shrink-0">
         <div className="flex items-center gap-2">
           <div className="h-px flex-1 bg-[#1a1a1a]" />
-          <span className={`${mono} text-[9px] text-[#2a2a2a] tracking-widest`}>NEW RECRUIT?</span>
+          <span className={`${mono} text-[9px] text-[#777] tracking-widest`}>NEW RECRUIT?</span>
           <div className="h-px flex-1 bg-[#1a1a1a]" />
         </div>
         <motion.button
@@ -239,10 +239,10 @@ export function LoginScreen({ onLogin, onRegister }: { onLogin: () => void; onRe
           className="w-full h-14 border-2 border-[#2a2a2a] bg-transparent flex items-center justify-between px-5 group hover:border-[#FFD700] transition-colors"
         >
           <div className="flex flex-col items-start">
-            <span className={`${mono} text-[9px] tracking-widest text-[#333] group-hover:text-[#FFD700] transition-colors`}>// CREATE_ACCOUNT</span>
-            <span className={`${condensed} text-xl font-black text-[#555] group-hover:text-[#FFD700] tracking-wider transition-colors`}>REGISTER NOW</span>
+            <span className={`${mono} text-[9px] tracking-widest text-[#ccc] group-hover:text-[#FFD700] transition-colors`}>// CREATE_ACCOUNT</span>
+            <span className={`${condensed} text-xl font-black text-[#fff] group-hover:text-[#FFD700] tracking-wider transition-colors`}>REGISTER NOW</span>
           </div>
-          <ChevronRight size={20} className="text-[#333] group-hover:text-[#FFD700] transition-colors" strokeWidth={2.5} />
+          <ChevronRight size={20} className="text-[#ccc] group-hover:text-[#FFD700] transition-colors" strokeWidth={2.5} />
         </motion.button>
       </div>
 

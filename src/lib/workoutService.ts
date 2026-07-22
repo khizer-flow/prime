@@ -17,6 +17,8 @@ export interface WorkoutData {
   intensity: number;
   distanceKm: number;
   date: string;
+  mode?: string;
+  subRoute?: string;
   createdAt?: unknown;
 }
 

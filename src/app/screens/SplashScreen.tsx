@@ -45,7 +45,7 @@ export function SplashScreen({ onProceed }: { onProceed: () => void }) {
           </h1>
           <div className="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#00FF66]" />
         </motion.div>
-        <p className={`${rajdhani} text-sm font-semibold text-[#888] tracking-widest uppercase mt-2`}>
+        <p className={`${rajdhani} text-sm font-semibold text-[#ccc] tracking-widest uppercase mt-2`}>
           Dominate Every Discipline
         </p>
       </div>
@@ -68,13 +68,13 @@ export function SplashScreen({ onProceed }: { onProceed: () => void }) {
           <div className="absolute bottom-0 left-0 w-3 h-3 bg-[#FFD700]" />
           <div className="absolute bottom-0 right-0 w-3 h-3 bg-[#FFD700]" />
         </div>
-        <div className={`${mono} text-[10px] text-[#444] tracking-widest text-center`}>
+        <div className={`${mono} text-[10px] text-[#e0e0e0] tracking-widest text-center`}>
           BUILD v2.4.1 // ATHLETIC ENGINE 3.0<br />SYSTEMS NOMINAL // GPS ACTIVE
         </div>
       </div>
       <div className="w-full flex flex-col gap-4">
         <div className="border border-[#333] bg-[#0a0a0a] p-3">
-          <p className={`${mono} text-[9px] text-[#555] leading-relaxed`}>
+          <p className={`${mono} text-[9px] text-[#fff] leading-relaxed`}>
             &gt; BY PROCEEDING YOU CONSENT TO BIOMETRIC DATA COLLECTION, LOCATION TRACKING,
             HEALTH METRICS ANALYSIS, AND PERFORMANCE BENCHMARKING. DATA STORED LOCALLY.
             NO THIRD-PARTY SHARING WITHOUT EXPLICIT CONSENT. VERSION 2.4.1 EULA APPLIES.
@@ -84,7 +84,7 @@ export function SplashScreen({ onProceed }: { onProceed: () => void }) {
           <div className={`w-6 h-6 border-2 flex-shrink-0 flex items-center justify-center transition-colors ${agreed ? "border-[#00FF66] bg-[#00FF66]" : "border-[#555] bg-transparent"}`}>
             {agreed && <CheckCircle size={14} className="text-black" />}
           </div>
-          <span className={`${mono} text-[11px] text-[#888] text-left`}>
+          <span className={`${mono} text-[11px] text-[#ccc] text-left`}>
             I HAVE READ AND AGREE TO THE TERMS AND CONDITIONS
           </span>
         </button>
@@ -95,10 +95,10 @@ export function SplashScreen({ onProceed }: { onProceed: () => void }) {
           style={agreed ? { boxShadow: "0 0 30px rgba(0,255,102,0.4)" } : {}}
         >
           <div className="flex flex-col items-start">
-            <span className={`${mono} text-[9px] tracking-widest ${agreed ? "text-black" : "text-[#444]"}`}>// EXECUTE_COMMAND</span>
-            <span className={`${condensed} text-xl font-black tracking-widest ${agreed ? "text-black" : "text-[#444]"}`}>I AGREE AND PROCEED</span>
+            <span className={`${mono} text-[9px] tracking-widest ${agreed ? "text-black" : "text-[#ccc]"}`}>// EXECUTE_COMMAND</span>
+            <span className={`${condensed} text-xl font-black tracking-widest ${agreed ? "text-black" : "text-[#ccc]"}`}>I AGREE AND PROCEED</span>
           </div>
-          <ChevronRight size={24} className={agreed ? "text-black" : "text-[#444]"} strokeWidth={3} />
+          <ChevronRight size={24} className={agreed ? "text-black" : "text-[#ccc]"} strokeWidth={3} />
         </motion.button>
       </div>
     </div>

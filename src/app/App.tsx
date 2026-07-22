@@ -7,6 +7,7 @@ import { SplashScreen } from "./screens/SplashScreen";
 import { LoginScreen } from "./screens/LoginScreen";
 import { RegisterScreen } from "./screens/RegisterScreen";
 import { HomeScreen } from "./screens/HomeScreen";
+import { WorkoutModeScreen } from "./screens/WorkoutModeScreen";
 import { TrackingScreen, type WorkoutSummary } from "./screens/TrackingScreen";
 import { RewardsScreen } from "./screens/RewardsScreen";
 
@@ -14,13 +15,15 @@ import { RewardsScreen } from "./screens/RewardsScreen";
 import { NavBar } from "./components/shared/NavBar";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
-type Screen = "splash" | "login" | "register" | "home" | "tracking" | "rewards";
+type Screen = "splash" | "login" | "register" | "home" | "workout-mode" | "tracking" | "rewards";
 
 // ─── Root App ─────────────────────────────────────────────────────────────────
 export default function App() {
   const { currentUser, loading } = useAuth();
   const [screen, setScreen] = useState<Screen>("splash");
   const [workoutSummary, setWorkoutSummary] = useState<WorkoutSummary | null>(null);
+  const [workoutMode, setWorkoutMode] = useState<string | null>(null);
+  const [workoutSubRoute, setWorkoutSubRoute] = useState<string | null>(null);
   const isAuthScreen = screen === "splash" || screen === "login" || screen === "register";
 
   // Auth guard: if user is logged in and on auth screen, redirect to home
@@ -90,11 +93,24 @@ export default function App() {
                   {effectiveScreen === "home" && (
                     <HomeScreen
                       onStartTracking={() => setScreen("tracking")}
+                      onChangeProgram={() => setScreen("workout-mode")}
                       onLogout={() => setScreen("login")}
+                    />
+                  )}
+                  {effectiveScreen === "workout-mode" && (
+                    <WorkoutModeScreen
+                      onBack={() => setScreen("home")}
+                      onStart={(mode, subRoute) => {
+                        setWorkoutMode(mode);
+                        setWorkoutSubRoute(subRoute);
+                        setScreen("tracking");
+                      }}
                     />
                   )}
                   {effectiveScreen === "tracking" && (
                     <TrackingScreen
+                      workoutMode={workoutMode}
+                      workoutSubRoute={workoutSubRoute}
                       onEnd={(summary) => {
                         setWorkoutSummary(summary);
                         setScreen("rewards");

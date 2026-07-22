@@ -10,6 +10,7 @@ import { PasswordStrength } from "../components/shared/PasswordStrength";
 import { registerUser, getAuthErrorMessage } from "../../lib/authService";
 import { createUserProfile } from "../../lib/userService";
 import { updateLeaderboardEntry } from "../../lib/leaderboardService";
+import { WORKOUT_MODES } from "../../lib/constants";
 
 const mono = "font-['Share_Tech_Mono']";
 const condensed = "font-['Barlow_Condensed']";
@@ -24,9 +25,8 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
   const [showPass, setShowPass] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
-  const [selectedSports, setSelectedSports] = useState<string[]>([]);
-
-  const sports = ["CYCLING", "RUNNING", "STRENGTH", "SWIMMING", "TRIATHLON", "FOOTBALL", "BASKETBALL", "ROWING"];
+  const [primaryProgram, setPrimaryProgram] = useState<string | null>(null);
+  const [primarySubProgram, setPrimarySubProgram] = useState<string | null>(null);
 
   const setField = (k: keyof typeof form) => (v: string) => {
     setForm(f => ({ ...f, [k]: v }));
@@ -49,7 +49,7 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
   };
   const validate3 = () => {
     const e: Record<string, string> = {};
-    if (!selectedSports.length) e.sport = "SELECT AT LEAST ONE SPORT";
+    if (!primaryProgram || !primarySubProgram) e.program = "SELECT A PROGRAM AND PATH";
     setErrors(e); return !Object.keys(e).length;
   };
 
@@ -69,7 +69,8 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
           email: form.email,
           username: form.username,
           dob: form.dob,
-          selectedSports,
+          primaryProgram: primaryProgram!,
+          primarySubProgram: primarySubProgram!,
         });
 
         // 3. Create leaderboard entry
@@ -101,7 +102,8 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
     }
   };
 
-  const stepLabels = ["IDENTITY", "SECURITY", "PROFILE"];
+  const activeMode = WORKOUT_MODES.find(m => m.id === primaryProgram);
+  const stepLabels = ["IDENTITY", "SECURITY", "PROGRAM"];
 
   return (
     <div className="relative flex flex-col h-full bg-black overflow-hidden">
@@ -118,8 +120,8 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
         {/* Nav row */}
         <div className="flex items-center justify-between mb-5">
           <button onClick={onLogin} className="flex items-center gap-2 group">
-            <ArrowLeft size={14} className="text-[#444] group-hover:text-[#00FF66] transition-colors" />
-            <span className={`${mono} text-[9px] text-[#444] group-hover:text-[#00FF66] tracking-widest transition-colors`}>
+            <ArrowLeft size={14} className="text-[#e0e0e0] group-hover:text-[#00FF66] transition-colors" />
+            <span className={`${mono} text-[9px] text-[#e0e0e0] group-hover:text-[#00FF66] tracking-widest transition-colors`}>
               BACK_TO_LOGIN
             </span>
           </button>
@@ -131,7 +133,7 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
 
         {/* Title */}
         <div className="mb-5">
-          <span className={`${mono} text-[9px] text-[#444] tracking-[0.4em]`}>// ENLIST NOW</span>
+          <span className={`${mono} text-[9px] text-[#e0e0e0] tracking-[0.4em]`}>// ENLIST NOW</span>
           <h2 className={`${condensed} text-5xl font-black text-white leading-none mt-1`}
             style={{ textShadow: "2px 2px 0 #FFD700" }}>
             CREATE<br />ACCOUNT
@@ -154,10 +156,10 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
                     }}>
                     {done
                       ? <CheckCircle size={11} className="text-black" />
-                      : <span className={`${mono} text-[9px] font-bold`} style={{ color: active ? "#FFD700" : "#333" }}>{n}</span>}
+                      : <span className={`${mono} text-[9px] font-bold`} style={{ color: active ? "#FFD700" : "#ccc" }}>{n}</span>}
                   </div>
                   <span className={`${mono} text-[8px] tracking-widest`}
-                    style={{ color: done ? "#00FF66" : active ? "#FFD700" : "#333" }}>
+                    style={{ color: done ? "#00FF66" : active ? "#FFD700" : "#ccc" }}>
                     {label}
                   </span>
                 </div>
@@ -189,7 +191,7 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
               exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.18 }} className="flex flex-col gap-4">
               <div className="border-l-2 border-[#FFD700] pl-3">
                 <p className={`${mono} text-[10px] text-[#FFD700] tracking-widest`}>01 — IDENTITY</p>
-                <p className={`${rajdhani} text-sm text-[#444] font-semibold`}>Who are you, athlete?</p>
+                <p className={`${rajdhani} text-sm text-[#e0e0e0] font-semibold`}>Who are you, athlete?</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -206,9 +208,9 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
                 value={form.email} onChange={setField("email")} error={errors.email} />
 
               <div className="flex flex-col gap-1">
-                <span className={`${mono} text-[9px] tracking-[0.3em] text-[#555] uppercase`}>// DATE_OF_BIRTH</span>
+                <span className={`${mono} text-[9px] tracking-[0.3em] text-[#fff] uppercase`}>// DATE_OF_BIRTH</span>
                 <div className="flex items-center border-2 border-[#2a2a2a] bg-[#0a0a0a] h-14 px-3 gap-3">
-                  <ChevronDown size={15} className="text-[#444] flex-shrink-0" />
+                  <ChevronDown size={15} className="text-[#e0e0e0] flex-shrink-0" />
                   <input type="date" value={form.dob} onChange={e => setField("dob")(e.target.value)}
                     className={`${mono} flex-1 bg-transparent text-white text-sm tracking-wider outline-none h-full`}
                     style={{ colorScheme: "dark" }} />
@@ -223,7 +225,7 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
               exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.18 }} className="flex flex-col gap-4">
               <div className="border-l-2 border-[#FFD700] pl-3">
                 <p className={`${mono} text-[10px] text-[#FFD700] tracking-widest`}>02 — SECURITY</p>
-                <p className={`${rajdhani} text-sm text-[#444] font-semibold`}>Lock down your account.</p>
+                <p className={`${rajdhani} text-sm text-[#e0e0e0] font-semibold`}>Lock down your account.</p>
               </div>
 
               <BrutalInput icon={Key} label="// SET_ACCESS_CODE"
@@ -231,7 +233,7 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
                 value={form.password} onChange={setField("password")} error={errors.password}
                 suffix={
                   <button onClick={() => setShowPass(p => !p)} className="flex-shrink-0 p-1">
-                    {showPass ? <EyeOff size={13} className="text-[#555]" /> : <Eye size={13} className="text-[#555]" />}
+                    {showPass ? <EyeOff size={13} className="text-[#fff]" /> : <Eye size={13} className="text-[#fff]" />}
                   </button>
                 }
               />
@@ -242,7 +244,7 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
                 value={form.confirmPassword} onChange={setField("confirmPassword")} error={errors.confirmPassword} />
 
               <div className="border border-[#1a1a1a] bg-[#050505] p-3">
-                <p className={`${mono} text-[9px] text-[#333] tracking-wider leading-[1.8]`}>
+                <p className={`${mono} text-[9px] text-[#ccc] tracking-wider leading-[1.8]`}>
                   &gt; USE UPPERCASE + NUMBERS + SYMBOLS<br />
                   &gt; MIN 8 CHARACTERS FOR ELITE RATING<br />
                   &gt; DO NOT REUSE PREVIOUS CODES
@@ -254,7 +256,7 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
                   <Fingerprint size={17} className="text-[#00FF66]" />
                   <div>
                     <p className={`${rajdhani} text-sm font-bold text-white`}>Enable 2FA</p>
-                    <p className={`${mono} text-[8px] text-[#444]`}>BIOMETRIC + PIN VERIFICATION</p>
+                    <p className={`${mono} text-[8px] text-[#e0e0e0]`}>BIOMETRIC + PIN VERIFICATION</p>
                   </div>
                 </div>
                 <div className="w-10 h-5 border-2 border-[#00FF66] bg-[#001a0a] flex items-center px-0.5">
@@ -264,57 +266,80 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
             </motion.div>
           )}
 
-          {/* ── Step 3: Profile ── */}
+          {/* ── Step 3: Program ── */}
           {step === 3 && (
             <motion.div key="s3" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.18 }} className="flex flex-col gap-4">
               <div className="border-l-2 border-[#FFD700] pl-3">
-                <p className={`${mono} text-[10px] text-[#FFD700] tracking-widest`}>03 — PROFILE</p>
-                <p className={`${rajdhani} text-sm text-[#444] font-semibold`}>Choose your disciplines.</p>
+                <p className={`${mono} text-[10px] text-[#FFD700] tracking-widest`}>03 — PROGRAM</p>
+                <p className={`${rajdhani} text-sm text-[#e0e0e0] font-semibold`}>Select primary discipline.</p>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className={`${mono} text-[9px] text-[#555] tracking-widest`}>// SELECT_SPORTS</span>
-                {errors.sport && (
+                <span className={`${mono} text-[9px] text-[#fff] tracking-widest`}>// PRIMARY_PROGRAM</span>
+                {errors.program && (
                   <div className="flex items-center gap-1">
                     <AlertCircle size={9} className="text-[#ff3333]" />
-                    <span className={`${mono} text-[8px] text-[#ff3333]`}>{errors.sport}</span>
+                    <span className={`${mono} text-[8px] text-[#ff3333]`}>{errors.program}</span>
                   </div>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                {sports.map(sport => {
-                  const on = selectedSports.includes(sport);
+                {WORKOUT_MODES.map(mode => {
+                  const on = primaryProgram === mode.id;
+                  const Icon = mode.icon;
                   return (
-                    <motion.button key={sport} whileTap={{ scale: 0.96 }}
-                      onClick={() => setSelectedSports(p => on ? p.filter(s => s !== sport) : [...p, sport])}
-                      className="h-12 border-2 flex items-center justify-between px-3 transition-colors"
+                    <motion.button key={mode.id} whileTap={{ scale: 0.96 }}
+                      onClick={() => { setPrimaryProgram(on ? null : mode.id); setPrimarySubProgram(null); }}
+                      className="p-3 border-2 flex flex-col items-center gap-1 transition-colors"
                       style={{
-                        borderColor: on ? "#00FF66" : "#2a2a2a",
-                        backgroundColor: on ? "rgba(0,255,102,0.07)" : "#0a0a0a",
-                        boxShadow: on ? "0 0 10px rgba(0,255,102,0.15)" : "none",
+                        borderColor: on ? mode.color : "#2a2a2a",
+                        backgroundColor: on ? `${mode.color}15` : "#0a0a0a",
+                        boxShadow: on ? `0 0 10px ${mode.color}30` : "none",
                       }}>
-                      <span className={`${mono} text-[10px] tracking-widest`}
-                        style={{ color: on ? "#00FF66" : "#444" }}>{sport}</span>
-                      {on && <CheckCircle size={11} className="text-[#00FF66]" />}
+                      <Icon size={16} style={{ color: on ? mode.color : "#fff" }} />
+                      <span className={`${mono} text-[10px] tracking-widest text-center mt-1`}
+                        style={{ color: on ? mode.color : "#e0e0e0" }}>{mode.label}</span>
                     </motion.button>
                   );
                 })}
               </div>
 
-              {selectedSports.length > 0 && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                  className="border border-[#00FF66] bg-[#001a0a] px-3 py-2">
-                  <p className={`${mono} text-[9px] text-[#00FF66] tracking-widest leading-relaxed`}>
-                    {selectedSports.length} SPORT{selectedSports.length > 1 ? "S" : ""} SELECTED<br />
-                    <span className="text-[#00FF66] opacity-60">{selectedSports.join(" // ")}</span>
-                  </p>
-                </motion.div>
-              )}
+              <AnimatePresence mode="wait">
+                {activeMode && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                    className="flex flex-col gap-2 overflow-hidden">
+                    <span className={`${mono} text-[9px] tracking-widest mt-2`} style={{ color: activeMode.color }}>
+                      // SELECT_PATH
+                    </span>
+                    {activeMode.subRoutes.map(route => {
+                      const isSelected = primarySubProgram === route.id;
+                      return (
+                        <motion.button
+                          key={route.id} whileTap={{ scale: 0.97 }}
+                          onClick={() => setPrimarySubProgram(isSelected ? null : route.id)}
+                          className="flex items-center gap-3 p-3 border-2 transition-all text-left"
+                          style={{ borderColor: isSelected ? activeMode.color : "#2a2a2a", backgroundColor: isSelected ? `${activeMode.color}15` : "#0a0a0a" }}>
+                          <div className="w-5 h-5 border flex items-center justify-center flex-shrink-0"
+                            style={{ borderColor: isSelected ? activeMode.color : "#555", backgroundColor: isSelected ? activeMode.color : "transparent" }}>
+                            {isSelected && <CheckCircle size={12} className="text-black" />}
+                          </div>
+                          <div className="flex flex-col">
+                            <span className={`${condensed} text-sm font-bold tracking-wider`}
+                              style={{ color: isSelected ? activeMode.color : "#ccc" }}>{route.label}</span>
+                            <span className={`${mono} text-[8px] text-[#ccc]`}>{route.description}</span>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Card preview */}
-              <div className="border border-[#1a1a1a] bg-[#0a0a0a] p-4 flex items-center gap-4">
+              <div className="border border-[#1a1a1a] bg-[#0a0a0a] p-4 flex items-center gap-4 mt-2">
                 <div className="relative w-14 h-14 border-2 border-[#2a2a2a] flex-shrink-0 flex items-center justify-center bg-[#111]">
                   <User size={20} className="text-[#333]" />
                   <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-[#FFD700] flex items-center justify-center">
@@ -325,8 +350,8 @@ export function RegisterScreen({ onRegister, onLogin }: { onRegister: () => void
                   <p className={`${condensed} text-lg font-black text-white tracking-wide leading-tight`}>
                     {form.firstName || "ATHLETE"} {form.lastName}
                   </p>
-                  <p className={`${mono} text-[9px] text-[#444]`}>@{form.username || "callsign"}</p>
-                  <p className={`${mono} text-[9px] text-[#FFD700] mt-1`}>RECRUIT // LV.01 // OVR: 60</p>
+                  <p className={`${mono} text-[9px] text-[#e0e0e0]`}>@{form.username || "callsign"}</p>
+                  <p className={`${mono} text-[9px] text-[#FFD700] mt-1`}>RECRUIT // LV.01 // OVR: 50</p>
                 </div>
               </div>
             </motion.div>
